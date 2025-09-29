@@ -1,0 +1,53 @@
+services:
+  # PostgreSQL Database Service
+  user-management-db:
+    image: postgres:latest
+    container_name: user-management-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: user_management
+    ports:
+      - "5432:5432"
+    volumes:
+      - user-management-data:/var/lib/postgresql/data
+    networks:
+      - user-management-network
+
+  # # Node app WebAPI Service
+  user-management-api:
+    build: ./api
+    container_name: user-management-api
+    ports:
+      - "3000:3000"
+    depends_on:
+      - user-management-db
+    environment:
+      DB_USER: postgres
+      DB_PASSWORD: admin123
+      DB_SERVER: user-management-db
+      DB_NAME: user_management
+    networks:
+      - user-management-network
+
+  # Frontend Application
+  user-management-ui:
+    build: ./ui
+    container_name: user-management-ui
+    ports:
+      - "80:80"
+    networks:
+      - user-management-network
+    volumes:
+      - ./ui/configs:/usr/share/nginx/html/configs:ro
+    depends_on:
+      - user-management-api
+      - user-management-db
+
+volumes:
+  user-management-data:
+
+networks:
+  user-management-network:
+    name: user-management-network
+    driver: bridge
